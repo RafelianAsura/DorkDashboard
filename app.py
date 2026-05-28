@@ -51,7 +51,7 @@ def index():
             "search_term": f"{item.get('domain', '')} {item.get('keyword', '')}".strip(),
         })
 
-    results.sort(key=lambda item: (-item["score"], item.get("title", "")))
+    results.sort(key=lambda item: (-int(item["score"]), item.get("scanned_at", ""), item.get("title", "")))
 
     total = len(results)
     high = sum(1 for item in results if item["confidence_label"] == "HIGH")

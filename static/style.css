@@ -124,12 +124,13 @@ body::before {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 16px;
 }
 
 .search-box {
-    flex: 1;
+    flex: 1 1 320px;
     max-width: 360px;
     padding: 12px 13px;
     border-radius: 999px;
@@ -147,7 +148,7 @@ body::before {
 
 .results-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 14px;
 }
 
@@ -155,6 +156,7 @@ body::before {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-height: 100%;
     border-radius: var(--radius);
     border: 1px solid var(--border-soft);
     background: linear-gradient(180deg, rgba(7, 14, 25, 0.96), rgba(5, 10, 18, 0.9));

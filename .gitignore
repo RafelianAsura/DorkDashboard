@@ -5,4 +5,5 @@ venv/
 .env
 results.json
 scan_cache.json
+scan_history.db
 static/screenshots/*

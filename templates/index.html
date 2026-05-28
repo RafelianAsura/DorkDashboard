@@ -40,11 +40,11 @@
 
         <section class="toolbar" aria-label="Search and metadata">
             <input id="searchInput" class="search-box" type="search" placeholder="Filter by domain, keyword, or title">
-            <div class="toolbar-copy">
+            <div id="resultCount" class="toolbar-copy">
                 {% if summary.last_scan %}
-                Last scan: {{ summary.last_scan }}
+                Showing {{ summary.total }} findings · Last scan: {{ summary.last_scan }}
                 {% else %}
-                Run the scanner to populate results.
+                Showing {{ summary.total }} findings · Run the scanner to populate results.
                 {% endif %}
             </div>
         </section>
