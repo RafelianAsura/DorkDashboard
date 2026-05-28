@@ -1,0 +1,5 @@
+scanner/chrome-win64/
+__pycache__/
+.env
+.vscode/
+assets/screenshots/
