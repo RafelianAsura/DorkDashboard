@@ -1,5 +1,8 @@
-scanner/chrome-win64/
 __pycache__/
+*.py[cod]
+.venv/
+venv/
 .env
-.vscode/
-assets/screenshots/
+results.json
+scan_cache.json
+static/screenshots/*

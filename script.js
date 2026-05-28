@@ -1,64 +1,25 @@
-async function loadResults() {
+document.addEventListener("DOMContentLoaded", () => {
+    const searchInput = document.getElementById("searchInput");
+    const cards = document.querySelectorAll(".result-card");
+    const emptyState = document.querySelector(".empty-state");
 
-    const response =
-        await fetch("results.json")
+    if (searchInput) {
+        searchInput.addEventListener("input", (event) => {
+            const query = event.target.value.toLowerCase().trim();
+            let visibleCount = 0;
 
-    const data =
-        await response.json()
+            cards.forEach((card) => {
+                const haystack = (card.dataset.search || "").toLowerCase();
+                const shouldShow = haystack.includes(query);
+                card.style.display = shouldShow ? "flex" : "none";
+                if (shouldShow) {
+                    visibleCount += 1;
+                }
+            });
 
-    const container =
-        document.getElementById("results")
-
-    data.forEach(item => {
-
-        const level =
-            item.score >= 10
-            ? "HIGH"
-            : "MEDIUM"
-
-        let color = "medium"
-
-if (item.severity === "CRITICAL")
-    color = "high"
-
-if (item.severity === "HIGH")
-    color = "high"
-
-        container.innerHTML += `
-
-            <div class="card">
-
-                <div class="top">
-
-                    <h3>${item.title}</h3>
-
-                    <span class="${color}">
-                        ${level}
-                    </span>
-
-                </div>
-
-                <p>
-                    <b>Domain:</b>
-                    ${item.domain}
-                </p>
-
-                <p>
-                    <b>Score:</b>
-                    ${item.score}
-                </p>
-
-                <a href="${item.link}" target="_blank">
-
-                    Open Result
-
-                </a>
-
-            </div>
-
-        `
-    })
-}
-
-loadResults()
-setInterval(loadResults, 10000)
+            if (emptyState) {
+                emptyState.style.display = visibleCount === 0 ? "block" : "none";
+            }
+        });
+    }
+});

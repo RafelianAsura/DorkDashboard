@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recon Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <section class="dashboard-header">
+            <div class="header-copy">
+                <h1>Recon dashboard</h1>
+                <p>Automated search review, confidence scoring, and screenshot preview for suspicious results.</p>
+            </div>
+            <div class="header-meta">
+                <div class="meta-pill">Live from results.json</div>
+                <div class="meta-pill">Flask + static CSS</div>
+            </div>
+        </section>
+
+        <section class="top-summary" aria-label="Summary">
+            <div class="stat-card">
+                <span class="stat-label">Total findings</span>
+                <span class="stat-value">{{ summary.total }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">High</span>
+                <span class="stat-value">{{ summary.high }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Medium</span>
+                <span class="stat-value">{{ summary.medium }}</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Low</span>
+                <span class="stat-value">{{ summary.low }}</span>
+            </div>
+        </section>
+
+        <section class="toolbar" aria-label="Search and metadata">
+            <input id="searchInput" class="search-box" type="search" placeholder="Filter by domain, keyword, or title">
+            <div class="toolbar-copy">
+                {% if summary.last_scan %}
+                Last scan: {{ summary.last_scan }}
+                {% else %}
+                Run the scanner to populate results.
+                {% endif %}
+            </div>
+        </section>
+
+        {% if results %}
+        <section class="results-grid" aria-label="Results">
+            {% for r in results %}
+            <article class="result-card" data-search="{{ r.title|lower }} {{ r.domain|lower }} {{ r.keyword|lower }} {{ r.confidence_label|lower }}">
+                <div class="result-header">
+                    <div>
+                        <h2>{{ r.title }}</h2>
+                        <p>{{ r.domain }} · keyword: {{ r.keyword }}</p>
+                    </div>
+                    <span class="badge badge-{{ r.confidence_label|lower }}">{{ r.confidence_label }}</span>
+                </div>
+
+                <div class="result-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Score</span>
+                        <span class="meta-value">{{ r.score }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Keyword</span>
+                        <span class="meta-value">{{ r.keyword }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Domain</span>
+                        <span class="meta-value">{{ r.domain }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Screenshot</span>
+                        <span class="meta-value">{{ r.screenshot_status or 'unknown' }}</span>
+                    </div>
+                </div>
+
+                <p class="result-snippet">{{ r.snippet or 'No snippet available.' }}</p>
+
+                <div class="preview-frame">
+                    {% if r.preview_url %}
+                    <img src="{{ r.preview_url }}" alt="Screenshot preview for {{ r.title }}">
+                    {% else %}
+                    <div class="fallback-frame">No screenshot available. Re-run scanner or inspect the result link manually.</div>
+                    {% endif %}
+                </div>
+
+                <div class="result-actions">
+                    <a class="link-button" href="{{ r.link }}" target="_blank" rel="noopener noreferrer">Open result</a>
+                    <span class="timestamp">{{ r.scanned_at or 'scan pending' }}</span>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <section class="empty-state" id="emptyState">
+            No findings yet. Run `python scanner.py` and refresh the dashboard.
+        </section>
+        {% endif %}
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
