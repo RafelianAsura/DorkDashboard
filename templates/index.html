@@ -3,105 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recon Dashboard</title>
+    <title>DorkDashboard</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div class="page-shell">
-        <section class="dashboard-header">
-            <div class="header-copy">
-                <h1>Recon dashboard</h1>
-                <p>Automated search review, confidence scoring, and screenshot preview for suspicious results.</p>
-            </div>
-            <div class="header-meta">
-                <div class="meta-pill">Live from results.json</div>
-                <div class="meta-pill">Flask + static CSS</div>
-            </div>
-        </section>
+    <div class="dashboard-app">
+        <aside class="sidebar">
+            <div class="logo">Dork<span>Dashboard</span></div>
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a class="sidebar-link active" href="/">Overview</a>
+                <a class="sidebar-link" href="/history">History</a>
+                <a class="sidebar-link" href="#">Settings</a>
+            </nav>
+            <div class="sidebar-footer">A compact security dashboard designed with Roblox-style cards and a dark application layout.</div>
+        </aside>
 
-        <section class="top-summary" aria-label="Summary">
-            <div class="stat-card">
-                <span class="stat-label">Total findings</span>
-                <span class="stat-value">{{ summary.total }}</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">High</span>
-                <span class="stat-value">{{ summary.high }}</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Medium</span>
-                <span class="stat-value">{{ summary.medium }}</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Low</span>
-                <span class="stat-value">{{ summary.low }}</span>
-            </div>
-        </section>
+        <main class="content-area">
+            <h1 class="page-title">Overview</h1>
+            <p class="page-subtitle">Browse the latest scan results with screenshot previews and confidence labels. Use the search filter to find suspicious findings quickly.</p>
 
-        <section class="toolbar" aria-label="Search and metadata">
-            <input id="searchInput" class="search-box" type="search" placeholder="Filter by domain, keyword, or title">
-            <div id="resultCount" class="toolbar-copy">
-                {% if summary.last_scan %}
-                Showing {{ summary.total }} findings · Last scan: {{ summary.last_scan }}
-                {% else %}
-                Showing {{ summary.total }} findings · Run the scanner to populate results.
-                {% endif %}
-            </div>
-        </section>
-
-        {% if results %}
-        <section class="results-grid" aria-label="Results">
-            {% for r in results %}
-            <article class="result-card" data-search="{{ r.title|lower }} {{ r.domain|lower }} {{ r.keyword|lower }} {{ r.confidence_label|lower }}">
-                <div class="result-header">
-                    <div>
-                        <h2>{{ r.title }}</h2>
-                        <p>{{ r.domain }} · keyword: {{ r.keyword }}</p>
-                    </div>
-                    <span class="badge badge-{{ r.confidence_label|lower }}">{{ r.confidence_label }}</span>
+            <section class="stats-row" aria-label="Statistics">
+                <div class="stat-card">
+                    <p class="stat-label">Total findings</p>
+                    <p class="stat-value">{{ summary.total }}</p>
                 </div>
-
-                <div class="result-meta">
-                    <div class="meta-item">
-                        <span class="meta-label">Score</span>
-                        <span class="meta-value">{{ r.score }}</span>
-                    </div>
-                    <div class="meta-item">
-                        <span class="meta-label">Keyword</span>
-                        <span class="meta-value">{{ r.keyword }}</span>
-                    </div>
-                    <div class="meta-item">
-                        <span class="meta-label">Domain</span>
-                        <span class="meta-value">{{ r.domain }}</span>
-                    </div>
-                    <div class="meta-item">
-                        <span class="meta-label">Screenshot</span>
-                        <span class="meta-value">{{ r.screenshot_status or 'unknown' }}</span>
-                    </div>
+                <div class="stat-card">
+                    <p class="stat-label">High Risk</p>
+                    <p class="stat-value">{{ summary.high }}</p>
                 </div>
+                <div class="stat-card">
+                    <p class="stat-label">Medium Risk</p>
+                    <p class="stat-value">{{ summary.medium }}</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Low Risk</p>
+                    <p class="stat-value">{{ summary.low }}</p>
+                </div>
+            </section>
 
-                <p class="result-snippet">{{ r.snippet or 'No snippet available.' }}</p>
-
-                <div class="preview-frame">
-                    {% if r.preview_url %}
-                    <img src="{{ r.preview_url }}" alt="Screenshot preview for {{ r.title }}">
+            <section class="search-bar">
+                <input id="searchInput" class="search-input" type="search" placeholder="Filter by domain, keyword, or title">
+                <div id="resultCount" class="result-count">
+                    {% if summary.last_scan %}
+                    Showing {{ summary.total }} findings - Last scan: {{ summary.last_scan }}
                     {% else %}
-                    <div class="fallback-frame">No screenshot available. Re-run scanner or inspect the result link manually.</div>
+                    Showing {{ summary.total }} findings - Run the scanner to populate results.
                     {% endif %}
                 </div>
+            </section>
 
-                <div class="result-actions">
-                    <a class="link-button" href="{{ r.link }}" target="_blank" rel="noopener noreferrer">Open result</a>
-                    <span class="timestamp">{{ r.scanned_at or 'scan pending' }}</span>
+            <section class="recent-section">
+                <div class="section-heading">
+                    <h2>Recent findings</h2>
+                    <p>Findings are pulled directly from SQLite scan history and displayed as responsive cards.</p>
                 </div>
-            </article>
-            {% endfor %}
-        </section>
-        {% else %}
-        <section class="empty-state" id="emptyState">
-            No findings yet. Run `python scanner.py` and refresh the dashboard.
-        </section>
-        {% endif %}
+
+                {% if results %}
+                <div class="cards-grid">
+                    {% for r in results %}
+                    <article class="finding-card" data-search="{{ r.title|lower }} {{ r.domain|lower }} {{ r.keyword|lower }} {{ r.confidence_label|lower }}">
+                        {% if r.preview_url %}
+                        <img src="{{ r.preview_url }}" alt="Screenshot preview for {{ r.title }}" class="card-image">
+                        {% else %}
+                        <div class="preview-fallback">No screenshot available</div>
+                        {% endif %}
+
+                        <div class="card-body">
+                            <div>
+                                <h3 class="card-title">{{ r.title }}</h3>
+                                <p class="card-domain">{{ r.domain }}</p>
+                            </div>
+                            <div class="chips">
+                                <span class="chip accent">{{ r.confidence_label }}</span>
+                                <span class="chip">Score {{ r.score }}</span>
+                            </div>
+                            <p class="result-snippet">{{ r.snippet or 'No snippet available.' }}</p>
+                            <div class="card-footer">
+                                <a class="card-button" href="{{ r.link }}" target="_blank" rel="noopener noreferrer">Open</a>
+                                <span class="meta-text">{{ r.scanned_at or 'scan pending' }}</span>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state" id="emptyState">
+                    No findings yet. Run <code>python scanner.py</code> and refresh the dashboard.
+                </div>
+                {% endif %}
+            </section>
+        </main>
     </div>
 
     <script src="/static/script.js"></script>

@@ -1,14 +1,53 @@
 import json
+import sqlite3
 from pathlib import Path
 
 from flask import Flask, render_template, url_for
 
 app = Flask(__name__)
 
-RESULTS_FILE = Path("results.json")
+BASE_DIR = Path(__file__).resolve().parent
+DATABASE_FILE = BASE_DIR / "scan_history.db"
+RESULTS_FILE = BASE_DIR / "results.json"
 
 
 def load_results():
+    # Prefer the SQLite history database; fall back to results.json if DB missing or empty
+    if DATABASE_FILE.exists():
+        try:
+            conn = sqlite3.connect(str(DATABASE_FILE))
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            cur.execute(
+                """
+                SELECT domain, keyword, title, link, score, confidence_label, screenshot, screenshot_status, scanned_at
+                FROM scan_results_history
+                """
+            )
+            rows = cur.fetchall()
+            results = []
+            for r in rows:
+                score = int(r["score"] or 0)
+                label = r["confidence_label"] or ("HIGH" if score >= 10 else "MEDIUM" if score >= 6 else "LOW")
+                results.append({
+                    "domain": r["domain"],
+                    "keyword": r["keyword"],
+                    "title": r["title"],
+                    "link": r["link"],
+                    "score": score,
+                    "confidence_label": label,
+                    "screenshot": r["screenshot"],
+                    "screenshot_status": r["screenshot_status"],
+                    "scanned_at": r["scanned_at"],
+                })
+            conn.close()
+            if results:
+                return results
+        except Exception:
+            # If DB read fails, fall back to JSON
+            pass
+
+    # Fallback: keep compatibility with existing results.json
     if not RESULTS_FILE.exists():
         return []
 
@@ -72,6 +111,29 @@ def index():
         results=results,
         summary=summary,
     )
+
+
+@app.route("/history")
+def history():
+    runs = []
+    if DATABASE_FILE.exists():
+        try:
+            conn = sqlite3.connect(str(DATABASE_FILE))
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            cur.execute("SELECT run_id, scanned_at, total_results FROM scan_runs ORDER BY run_id DESC")
+            rows = cur.fetchall()
+            for r in rows:
+                runs.append({
+                    "run_id": r["run_id"],
+                    "scanned_at": r["scanned_at"],
+                    "total_results": r["total_results"],
+                })
+            conn.close()
+        except Exception:
+            runs = []
+
+    return render_template("history.html", runs=runs)
 
 
 if __name__ == "__main__":

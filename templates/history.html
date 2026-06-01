@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DorkDashboard History</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="dashboard-app">
+        <aside class="sidebar">
+            <div class="logo">Dork<span>Dashboard</span></div>
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a class="sidebar-link" href="/">Overview</a>
+                <a class="sidebar-link active" href="/history">History</a>
+                <a class="sidebar-link" href="#">Settings</a>
+            </nav>
+            <div class="sidebar-footer">Browse past scan runs stored in SQLite with a visual tile layout.</div>
+        </aside>
+
+        <main class="content-area">
+            <h1 class="page-title">History</h1>
+            <p class="page-subtitle">Review past scanner runs as modern history cards instead of tables. Each run includes its ID, timestamp, and result count.</p>
+
+            <section class="stats-row" aria-label="History stats">
+                <div class="stat-card">
+                    <p class="stat-label">Runs</p>
+                    <p class="stat-value">{{ runs|length }}</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Most recent</p>
+                    <p class="stat-value">{% if runs %}{{ runs[0].scanned_at }}{% else %}-{% endif %}</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Latest total</p>
+                    <p class="stat-value">{% if runs %}{{ runs[0].total_results }}{% else %}-{% endif %}</p>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">History source</p>
+                    <p class="stat-value">SQLite</p>
+                </div>
+            </section>
+
+            <section class="recent-section">
+                <div class="section-heading">
+                    <h2>Scan runs</h2>
+                    <p>Each run is displayed as a modern tile with the run ID, scan date, and count of findings.</p>
+                </div>
+
+                {% if runs %}
+                <div class="history-grid">
+                    {% for r in runs %}
+                    <article class="history-card">
+                        <div class="history-card-top">
+                            <span class="history-badge">RUN #{{ r.run_id }}</span>
+                            <span class="history-icon">⏱</span>
+                        </div>
+                        <div>
+                            <p class="history-label">Scan date</p>
+                            <p class="history-value">{{ r.scanned_at }}</p>
+                        </div>
+                        <div>
+                            <p class="history-label">Total results</p>
+                            <p class="history-value">{{ r.total_results }}</p>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No history yet. Run <code>python scanner.py</code> to create history.</div>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>

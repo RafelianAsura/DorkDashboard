@@ -1,6 +1,17 @@
-# Recon Dashboard
+# DorkDashboard
 
-Flask-based recon dashboard for reviewing suspicious search results and screenshots.
+DorkDashboard is a Flask-based security dashboard for reviewing suspicious search results, confidence scores, and screenshot previews.
+
+![DorkDashboard preview](assets/dashboard-preview.svg)
+
+## Features
+
+- SQLite scan history
+- Screenshot capture
+- Confidence scoring
+- Roblox-inspired UI
+- Search filtering
+- Vercel deployment support
 
 ## Quick start
 
@@ -24,7 +35,7 @@ playwright install chromium
 $env:SERPAPI_KEY="your-api-key"
 ```
 
-4. Run the scanner to refresh `results.json` and generated screenshots:
+4. Run the scanner to refresh scanner history and screenshots:
 
 ```powershell
 python scanner.py
@@ -36,10 +47,16 @@ python scanner.py
 python app.py
 ```
 
-Open `http://127.0.0.1:5000` in the browser.
+Open `http://127.0.0.1:5000` in your browser.
+
+## Packaging for sharing
+
+- Do not include the `.git/` directory when exporting the repository as a ZIP.
+- Keep `results.json` empty in shared repositories to avoid committing personal scan data.
+- This repo already ignores `results.json`, `scan_cache.json`, `scan_history.db`, and `static/screenshots/*` via `.gitignore`.
 
 ## Vercel deploy
 
-This project includes `vercel.json` for Python app deployment. For local preview, run the Flask app normally. For deployment, connect the repo to Vercel and let the build pick up `app.py`.
+This project includes `vercel.json` for Python app deployment. For local preview, run the Flask app normally.
 
-If the environment uses a serverless Python runtime, make sure `requirements.txt` includes Flask and Playwright dependencies. The scanner itself is local and should be run in a regular environment.
+If your deployment environment uses a serverless Python runtime, make sure `requirements.txt` includes Flask and Playwright dependencies. The scanner itself is intended to run in a regular environment.

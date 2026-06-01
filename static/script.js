@@ -1,35 +1,42 @@
 document.addEventListener("DOMContentLoaded", () => {
     const searchInput = document.getElementById("searchInput");
-    const cards = document.querySelectorAll(".result-card");
-    const emptyState = document.querySelector(".empty-state");
+    const cards = Array.from(document.querySelectorAll(".result-card"));
+    const emptyState = document.getElementById("emptyState");
     const resultCount = document.getElementById("resultCount");
     const totalCount = cards.length;
 
+    const updateCount = (visibleCount, query) => {
+        if (!resultCount) return;
+        if (query) {
+            resultCount.textContent = `Showing ${visibleCount} of ${totalCount} findings for "${query}"`;
+        } else {
+            resultCount.textContent = `Showing ${totalCount} findings`;
+        }
+    };
+
+    const filterResults = (query) => {
+        const normalizedQuery = query.toLowerCase().trim();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+            const haystack = (card.dataset.search || "").toLowerCase();
+            const isVisible = haystack.includes(normalizedQuery);
+            card.style.display = isVisible ? "grid" : "none";
+            if (isVisible) visibleCount += 1;
+        });
+
+        if (emptyState) {
+            emptyState.style.display = visibleCount === 0 ? "block" : "none";
+        }
+
+        updateCount(visibleCount, query);
+    };
+
     if (searchInput) {
         searchInput.addEventListener("input", (event) => {
-            const query = event.target.value.toLowerCase().trim();
-            let visibleCount = 0;
-
-            cards.forEach((card) => {
-                const haystack = (card.dataset.search || "").toLowerCase();
-                const shouldShow = haystack.includes(query);
-                card.style.display = shouldShow ? "flex" : "none";
-
-                if (shouldShow) {
-                    visibleCount += 1;
-                }
-            });
-
-            if (resultCount) {
-                const countText = query
-                    ? `Showing ${visibleCount} of ${totalCount} findings for "${query}"`
-                    : `Showing ${totalCount} findings`;
-                resultCount.textContent = countText;
-            }
-
-            if (emptyState) {
-                emptyState.style.display = visibleCount === 0 ? "block" : "none";
-            }
+            filterResults(event.target.value);
         });
     }
+
+    updateCount(totalCount, "");
 });

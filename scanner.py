@@ -22,7 +22,7 @@ logging.basicConfig(
 )
 LOGGER = logging.getLogger("recon-scanner")
 
-SERPAPI_KEY = os.getenv("SERPAPI_KEY") or "4e2e9615fa9c2a9cb35d34323364f5f90b284f48323a546b9340d77ee2bec349"
+SERPAPI_KEY = os.getenv("SERPAPI_KEY") or "CHANGE_ME"
 
 DOMAINS = [
     "bekasikota.go.id",
